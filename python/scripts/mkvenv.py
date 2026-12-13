@@ -675,7 +675,9 @@ def pip_install(
     if not online:
         full_args += ["--no-index"]
     if wheels_dir:
-        full_args += ["--find-links", f"file://{str(wheels_dir)}"]
+        # Windows paths need the three-slash file URI form; f"file://{path}"
+        # produced file://D:\... which pip cannot turn back into a directory.
+        full_args += ["--find-links", Path(wheels_dir).resolve().as_uri()]
     full_args += list(args)
     subprocess.run(
         full_args,

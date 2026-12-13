@@ -18,6 +18,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 #include "qemu/osdep.h"
+#include "audio/audio.h"
 #include "qemu/log.h"
 #include "qemu/timer.h"
 #include "qemu/error-report.h"
@@ -2956,6 +2957,10 @@ struct BesDisplay {
     size_t fbbuf_len;
     uint64_t frames, scans_changed;
     bool rotate;
+    bool rgb24_fastpath;      /* opt-in: pixel-exact RGB24 main-layer shortcut */
+    /* optional host-cost profiler (BES_PROFILE_LCDC=1) */
+    int64_t prof_read_ns, prof_conv_ns, prof_present_ns, prof_start_ns;
+    uint64_t prof_frames, fastpath_frames;
 };
 
 #define LV(o) d->v[(o) >> 2]
@@ -3171,6 +3176,11 @@ static void lcdc_present(BesDisplay *d)
 
 static void lcdc_scanout(BesDisplay *d)
 {
+    bool profile = getenv("BES_PROFILE_LCDC") && !strcmp(getenv("BES_PROFILE_LCDC"), "1");
+    int64_t t_read = 0, t_conv = 0;
+    if (profile) {
+        d->prof_start_ns = qemu_clock_get_ns(QEMU_CLOCK_REALTIME);
+    }
     uint32_t dims = LV(0x118);
     unsigned width = dims & 0xFFF, height = (dims >> 16) & 0xFFF;
     if (!(LV(0x188) & 16)) {
@@ -3218,6 +3228,10 @@ static void lcdc_scanout(BesDisplay *d)
         }
         address_space_read(&address_space_memory, LV(lcdc_layers[lid].addr),
                            MEMTXATTRS_UNSPECIFIED, d->fbbuf, len);
+        if (profile) {
+            t_read = qemu_clock_get_ns(QEMU_CLOCK_REALTIME) - d->prof_start_ns;
+            d->prof_read_ns += t_read;
+        }
         if (getenv("BES_DUMP_FB") && d->frames == 1200) {
             FILE *f = fopen(getenv("BES_DUMP_FB"), "wb");
             fwrite(d->fbbuf, 1, len, f);
@@ -3233,6 +3247,27 @@ static void lcdc_scanout(BesDisplay *d)
         }
         uint32_t pos = LV(lcdc_layers[lid].pos);
         unsigned px = pos & 0xFFF, py = (pos >> 16) & 0xFFF;
+        /*
+         * Opt-in pixel-exact shortcut for the one real-world shape this panel
+         * uses: the opaque fullscreen RGB24 main layer (lid 0, drawn last).
+         * Every guard mirrors a property the generic loop below relies on
+         * when it degenerates to a direct copy; any other guest config
+         * falls through unchanged.
+         */
+        bool fast_rgb24 = d->rgb24_fastpath && fmt == 2 && !swap &&
+                          w == 480 && h == 854 && stride == 1440 &&
+                          zw == w && zh == h && px == 0 && py == 0 &&
+                          width == 480 && height == 854 && li == 1 &&
+                          ((cfg >> 4) & 15) == 0;
+        if (fast_rgb24) {
+            d->fastpath_frames++;
+            const uint8_t *src = d->fbbuf;
+            uint32_t *dst = d->panel;
+            for (unsigned i = 0; i < width * height; i++) {
+                dst[i] = 0xFF000000u | ((uint32_t)src[3 * i + 2] << 16) |
+                         ((uint32_t)src[3 * i + 1] << 8) | src[3 * i];
+            }
+        } else {
         for (unsigned y = 0; y < zh && py + y < height; y++) {
             const uint8_t *row = d->fbbuf + (size_t)(y * h / zh) * stride;
             for (unsigned x = 0; x < zw && px + x < width; x++) {
@@ -3254,11 +3289,32 @@ static void lcdc_scanout(BesDisplay *d)
                 *dst = blend(*dst, (a << 24) | (r << 16) | (g << 8) | b);
             }
         }
+        }
+        if (profile) {
+            t_conv = qemu_clock_get_ns(QEMU_CLOCK_REALTIME) - d->prof_start_ns - t_read;
+            d->prof_conv_ns += t_conv;
+        }
         any = true;
     }
     if (any) {
         d->frames++;
         lcdc_present(d);
+        if (profile) {
+            d->prof_present_ns += qemu_clock_get_ns(QEMU_CLOCK_REALTIME) -
+                                  d->prof_start_ns - t_read - t_conv;
+            d->prof_frames++;
+            if (d->prof_frames % 300 == 0) {
+                fprintf(stderr,
+                        "[bes-lcdc-profile] frames=300 read=%.3fms convert/blend=%.3fms "
+                        "present=%.3fms total=%.3fms fastpath_frames=%" PRIu64 " (host monotonic)\n",
+                        d->prof_read_ns / 1e6, d->prof_conv_ns / 1e6,
+                        d->prof_present_ns / 1e6,
+                        (d->prof_read_ns + d->prof_conv_ns + d->prof_present_ns) / 1e6,
+                        d->fastpath_frames);
+                d->prof_read_ns = d->prof_conv_ns = d->prof_present_ns = 0;
+                d->fastpath_frames = 0;
+            }
+        }
     }
 }
 
@@ -3362,12 +3418,13 @@ static void display_reset(void *opaque)
     disp_update_irq(d);
 }
 
-static BesDisplay *display_new(qemu_irq irq, bool rotate)
+static BesDisplay *display_new(qemu_irq irq, bool rotate, bool rgb24_fastpath)
 {
     BesDisplay *d = g_new0(BesDisplay, 1);
     bes_on_reset(display_reset, d);
     d->irq = irq;
     d->rotate = rotate;
+    d->rgb24_fastpath = rgb24_fastpath;
     d->dsi.disp = d;
     d->dsi.sleeping = true;
     d->dsi.pixfmt = 0x77;
@@ -3399,6 +3456,20 @@ struct BesTFTState {
     uint64_t resets;
     bool persist;
     bool pacer;
+    bool lcdc_rgb24_fastpath;
+    bool audio_selftest;
+    QEMUSoundCard selftest_card;
+    SWVoiceOut *selftest_voice;
+    QEMUTimer *selftest_timer;
+    VMChangeStateEntry *selftest_vmchange;
+    Notifier selftest_shutdown;
+    int16_t selftest_pcm[512];
+    uint32_t selftest_frames;
+    uint32_t selftest_phase;
+    uint32_t selftest_logged_frames;
+    bool selftest_card_registered;
+    bool selftest_draining;
+    bool selftest_shutting_down;
     QemuThread pacer_thread;
     Notifier exit_notifier;
 
@@ -3530,6 +3601,136 @@ static void G_GNUC_PRINTF(2, 3) ctl_printf(BesTFTState *s, const char *fmt, ...)
 }
 
 static BesTFTState *g_machine;
+
+#define BES_AUDIO_SELFTEST_FRAMES 4800
+#define BES_AUDIO_SELFTEST_RATE 48000
+#define BES_AUDIO_SELFTEST_MAX_CHUNK 512
+
+/* Called by QEMU audio core; only the main-loop audio timer invokes this. */
+static void bes_audio_selftest_cleanup(BesTFTState *s)
+{
+    if (!s || s->selftest_shutting_down) {
+        return;
+    }
+    s->selftest_shutting_down = true;
+    if (s->selftest_timer) {
+        timer_del(s->selftest_timer);
+    }
+    if (s->selftest_vmchange) {
+        qemu_del_vm_change_state_handler(s->selftest_vmchange);
+        s->selftest_vmchange = NULL;
+    }
+    if (s->selftest_voice) {
+        AUD_set_active_out(s->selftest_voice, 0);
+        AUD_close_out(&s->selftest_card, s->selftest_voice);
+        s->selftest_voice = NULL;
+    }
+    if (s->selftest_card_registered) {
+        AUD_remove_card(&s->selftest_card);
+        s->selftest_card_registered = false;
+    }
+    if (s->selftest_timer) {
+        timer_free(s->selftest_timer);
+        s->selftest_timer = NULL;
+    }
+}
+
+static void bes_audio_selftest_shutdown_notify(Notifier *n, void *data)
+{
+    BesTFTState *s = container_of(n, BesTFTState, selftest_shutdown);
+    (void)data;
+    /* Runs from main_loop_should_exit() before qemu_cleanup()->audio_cleanup(). */
+    bes_audio_selftest_cleanup(s);
+}
+
+/* Direct exit(2) paths: registered after audio_init()'s atexit(audio_cleanup),
+ * so LIFO order runs this BEFORE the audio core frees its states. */
+static void bes_audio_selftest_atexit(void)
+{
+    if (g_machine) {
+        bes_audio_selftest_cleanup(g_machine);
+    }
+}
+
+static void bes_audio_selftest_timer_cb(void *opaque)
+{
+    BesTFTState *s = opaque;
+
+    if (s->selftest_shutting_down || !s->selftest_voice) {
+        return;
+    }
+    if (s->selftest_frames >= BES_AUDIO_SELFTEST_FRAMES) {
+        if (!s->selftest_draining) {
+            s->selftest_draining = true;
+            fprintf(stderr, "[bes-audio-selftest] accepted=%u frames; draining backend\n",
+                    s->selftest_frames);
+            timer_mod(s->selftest_timer,
+                      qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + 250 * SCALE_MS);
+            return;
+        }
+        AUD_set_active_out(s->selftest_voice, 0);
+        fprintf(stderr, "[bes-audio-selftest] completed accepted=%u frames\n",
+                s->selftest_frames);
+        bes_audio_selftest_cleanup(s);
+        return;
+    }
+    timer_mod(s->selftest_timer,
+              qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + 20 * SCALE_MS);
+}
+
+static void bes_audio_selftest_vm_state(void *opaque, bool running, RunState state)
+{
+    BesTFTState *s = opaque;
+    (void)state;
+
+    if (running && !s->selftest_shutting_down && s->selftest_voice &&
+        !AUD_is_active_out(s->selftest_voice)) {
+        fprintf(stderr, "[bes-audio-selftest] host voice started; backend=%s\n",
+                audio_get_id(&s->selftest_card));
+        AUD_set_active_out(s->selftest_voice, 1);
+        timer_mod(s->selftest_timer,
+                  qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + 20 * SCALE_MS);
+    } else if (!running && s->selftest_voice && AUD_is_active_out(s->selftest_voice)) {
+        AUD_set_active_out(s->selftest_voice, 0);
+    }
+}
+
+static void bes_audio_selftest_audio_cb(void *opaque, int avail_bytes)
+{
+    BesTFTState *s = opaque;
+    size_t avail_frames, frames, i, written;
+
+    if (s->selftest_shutting_down || !s->selftest_voice || avail_bytes <= 0) {
+        return;
+    }
+    avail_frames = (size_t)avail_bytes / sizeof(s->selftest_pcm[0]);
+    if (!avail_frames) {
+        return;
+    }
+    frames = MIN(avail_frames, (size_t)BES_AUDIO_SELFTEST_MAX_CHUNK);
+    frames = MIN(frames, (size_t)(BES_AUDIO_SELFTEST_FRAMES - s->selftest_frames));
+    if (!frames) {
+        return;
+    }
+    for (i = 0; i < frames; i++) {
+        /* 440 Hz at 48 kHz, 32-bit phase accumulator, low amplitude. */
+        int32_t sample = (s->selftest_phase & 0x80000000u) ? 512 : -512;
+        s->selftest_pcm[i] = sample;
+        s->selftest_phase += (uint32_t)(((uint64_t)440 << 32) / BES_AUDIO_SELFTEST_RATE);
+    }
+    written = AUD_write(s->selftest_voice, s->selftest_pcm,
+                        frames * sizeof(s->selftest_pcm[0]));
+    written /= sizeof(s->selftest_pcm[0]);
+    s->selftest_frames += written;
+    if (written) {
+        s->selftest_logged_frames += written;
+        if (s->selftest_logged_frames >= BES_AUDIO_SELFTEST_RATE / 20) {
+            fprintf(stderr, "[bes-audio-selftest] accepted=%u/%u frames\n",
+                    s->selftest_frames, BES_AUDIO_SELFTEST_FRAMES);
+            s->selftest_logged_frames = 0;
+        }
+    }
+}
 
 /* Debug commands from the companion: "poke <addr> <u32>" / "peek <addr> [words]". */
 static char ctl_line[128];
@@ -3968,7 +4169,7 @@ static void bes2003_init(MachineState *machine)
     regfile_range(s, "UHS-PHY-clk", 0x50442000, 0x20, 0x24);
     regfile_range(s, "busmatrix0", 0x50306000, 0x44, 0x48);
     regfile_range(s, "busmatrix1", 0x50307000, 0x44, 0x48);
-    s->display = display_new(gic_spi(s, 95), true);
+    s->display = display_new(gic_spi(s, 95), true, s->lcdc_rgb24_fastpath);
 
     ispi_new(s, 0x40009000, 2, false);
     ispi_new(s, 0x4000A000, 0, true);
@@ -4099,6 +4300,55 @@ static void bes2003_init(MachineState *machine)
     if (s->pacer) {
         qemu_thread_create(&s->pacer_thread, "bes-pacer", bes_pacer_thread, s, QEMU_THREAD_DETACHED);
     }
+    /* Host-only synthetic-tone self-test: default off; requires an explicit
+     * machine audiodev. Never touches guest state or the D2X audio stack. */
+    if (s->audio_selftest) {
+        Error *audio_err = NULL;
+        AudioState *astate = NULL;
+        struct audsettings as = {
+            .freq = BES_AUDIO_SELFTEST_RATE,
+            .nchannels = 1,
+            .fmt = AUDIO_FORMAT_S16,
+            .endianness = AUDIO_HOST_ENDIANNESS,
+        };
+
+        if (machine->audiodev && machine->audiodev[0]) {
+            astate = audio_state_by_name(machine->audiodev, &audio_err);
+        } else {
+            fprintf(stderr, "[bes-audio-selftest] no machine audiodev named; skipping (safe)\n");
+        }
+        if (astate) {
+            s->selftest_card.state = astate;
+            if (AUD_register_card("bes2003-selftest", &s->selftest_card, &audio_err)) {
+                s->selftest_card_registered = true;
+                s->selftest_voice = AUD_open_out(&s->selftest_card, NULL,
+                                                 "bes2003-tone", s,
+                                                 bes_audio_selftest_audio_cb, &as);
+                if (!s->selftest_voice) {
+                    fprintf(stderr, "[bes-audio-selftest] host voice unavailable; skipped\n");
+                    AUD_remove_card(&s->selftest_card);
+                    s->selftest_card_registered = false;
+                } else {
+                    s->selftest_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL,
+                                                     bes_audio_selftest_timer_cb, s);
+                    s->selftest_vmchange =
+                        qemu_add_vm_change_state_handler(bes_audio_selftest_vm_state, s);
+                    s->selftest_shutdown.notify = bes_audio_selftest_shutdown_notify;
+                    qemu_register_shutdown_notifier(&s->selftest_shutdown);
+                    /* audio_init()'s atexit(audio_cleanup) was registered when the
+                     * audiodev was created (before machine init), so this later
+                     * registration runs first on direct exit() paths (LIFO). */
+                    atexit(bes_audio_selftest_atexit);
+                    fprintf(stderr, "[bes-audio-selftest] armed: 4800-frame 440 Hz "
+                                    "S16 mono tone, backend=%s\n",
+                            audio_get_id(&s->selftest_card));
+                }
+            }
+        }
+        if (audio_err) {
+            error_report_err(audio_err);
+        }
+    }
     s->exit_notifier.notify = bes_exit_notify;
     qemu_add_exit_notifier(&s->exit_notifier);
     regfiles_snapshot();
@@ -4135,6 +4385,10 @@ static void set_ctlchr(Object *o, const char *v, Error **e)
 
 static bool get_pacer(Object *o, Error **e) { return BES2003_MACHINE(o)->pacer; }
 static void set_pacer(Object *o, bool v, Error **e) { BES2003_MACHINE(o)->pacer = v; }
+static bool get_lcdc_rgb24_fastpath(Object *o, Error **e) { return BES2003_MACHINE(o)->lcdc_rgb24_fastpath; }
+static void set_lcdc_rgb24_fastpath(Object *o, bool v, Error **e) { BES2003_MACHINE(o)->lcdc_rgb24_fastpath = v; }
+static bool get_audio_selftest(Object *o, Error **e) { return BES2003_MACHINE(o)->audio_selftest; }
+static void set_audio_selftest(Object *o, bool v, Error **e) { BES2003_MACHINE(o)->audio_selftest = v; }
 static bool get_persist(Object *o, Error **e) { return BES2003_MACHINE(o)->persist; }
 static void set_persist(Object *o, bool v, Error **e) { BES2003_MACHINE(o)->persist = v; }
 static char *get_wifichr(Object *o, Error **e) { return g_strdup(BES2003_MACHINE(o)->wifi_chardev); }
@@ -4166,6 +4420,11 @@ static void bes2003_class_init(ObjectClass *oc, const void *data)
     object_class_property_add_str(oc, "wifi-chardev", get_wifichr, set_wifichr);
     object_class_property_add_bool(oc, "persist", get_persist, set_persist);
     object_class_property_add_bool(oc, "pacer", get_pacer, set_pacer);
+    object_class_property_add_bool(oc, "lcdc-rgb24-fastpath",
+                                   get_lcdc_rgb24_fastpath, set_lcdc_rgb24_fastpath);
+    object_class_property_add_bool(oc, "audio-selftest",
+                                   get_audio_selftest, set_audio_selftest);
+    machine_add_audiodev_property(mc);
     object_class_property_add_str(oc, "wifi-netdev", get_wifinet, set_wifinet);
 }
 

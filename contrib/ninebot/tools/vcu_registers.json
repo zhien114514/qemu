@@ -1,0 +1,749 @@
+{
+ "source": "reverse-engineered device command table (code__device_commands.json)",
+ "defaults": {
+  "cmd_writeNR": 3,
+  "cmd_writeACK": 5,
+  "cmd_readACK": 4,
+  "cmd_read": 1,
+  "timeout": 1000,
+  "retry": 5,
+  "cmd_write": 2
+ },
+ "protocol": "AA55",
+ "registers": {
+  "0x01": {
+   "37": {
+    "name": "rLeftMileage",
+    "len": 2
+   },
+   "26": {
+    "name": "rDisV",
+    "len": 2
+   },
+   "40": {
+    "name": "rMCUV",
+    "len": 2
+   },
+   "48": {
+    "name": "rBms1V",
+    "len": 2
+   },
+   "49": {
+    "name": "rBms2V",
+    "len": 2
+   },
+   "50": {
+    "name": "rBms3V",
+    "len": 2
+   },
+   "76": {
+    "name": "rEcuV",
+    "len": 2
+   },
+   "61": {
+    "name": "rBFGV",
+    "len": 2
+   },
+   "208": {
+    "name": "rABSV",
+    "len": 2
+   },
+   "210": {
+    "name": "rHEPV",
+    "len": 2
+   },
+   "93": {
+    "name": "rCHGV",
+    "len": 2
+   },
+   "80": {
+    "name": "rDisPN",
+    "len": 14
+   },
+   "134": {
+    "name": "rTimeZone",
+    "len": 2
+   },
+   "124": {
+    "name": "rCTLBool2",
+    "len": 2
+   },
+   "125": {
+    "name": "rFunBool",
+    "len": 2
+   },
+   "72": {
+    "name": "rRatedSpeed",
+    "len": 2
+   },
+   "126": {
+    "name": "rGearValue1",
+    "len": 2
+   },
+   "127": {
+    "name": "rGearValue2",
+    "len": 2
+   },
+   "119": {
+    "name": "rAlarmLevel",
+    "len": 2
+   },
+   "118": {
+    "name": "rAlarmVolume",
+    "len": 2
+   },
+   "123": {
+    "name": "rLightLevel",
+    "len": 2
+   },
+   "129": {
+    "name": "rDelayCloseLight",
+    "len": 2
+   },
+   "132": {
+    "name": "rCTLBool",
+    "len": 2
+   },
+   "117": {
+    "name": "rWarn",
+    "len": 2
+   },
+   "139": {
+    "name": "rNfcEmpty",
+    "len": 2
+   },
+   "178": {
+    "name": "rBool",
+    "len": 2
+   },
+   "128": {
+    "name": "rNFCCLA",
+    "len": 2
+   },
+   "147": {
+    "name": "rLimitSpeed",
+    "len": 2
+   },
+   "133": {
+    "name": "rAutoLock",
+    "len": 2
+   },
+   "218": {
+    "name": "rCPUId",
+    "len": 12
+   },
+   "140": {
+    "name": "rFunAppBool2",
+    "len": 2
+   },
+   "138": {
+    "name": "rFunAppBool",
+    "len": 2
+   },
+   "55": {
+    "name": "rInfoBool2",
+    "len": 2
+   },
+   "181": {
+    "name": "rBattery",
+    "len": 2
+   },
+   "183": {
+    "name": "rMileage",
+    "len": 4
+   },
+   "57": {
+    "name": "rTimeFull",
+    "len": 2
+   },
+   "38": {
+    "name": "rSpeed",
+    "len": 2
+   },
+   "16": {
+    "name": "rSN",
+    "len": 14
+   },
+   "116": {
+    "name": "rCfgMode",
+    "len": 2
+   },
+   "145": {
+    "name": "rChargePower",
+    "len": 2
+   },
+   "28": {
+    "name": "rAlarm",
+    "len": 2
+   },
+   "73": {
+    "name": "rMaxPower",
+    "len": 2
+   },
+   "79": {
+    "name": "rMiniPower",
+    "len": 2
+   },
+   "189": {
+    "name": "rPower",
+    "len": 2
+   },
+   "185": {
+    "name": "rSingleMileage",
+    "len": 2
+   },
+   "186": {
+    "name": "rRunningTime",
+    "len": 2
+   },
+   "36": {
+    "name": "rSigMaxSpeed",
+    "len": 2
+   },
+   "39": {
+    "name": "rAveSpeed",
+    "len": 2
+   },
+   "94": {
+    "name": "rNos",
+    "len": 2
+   },
+   "191": {
+    "name": "rPowerLastIndex",
+    "len": 2
+   },
+   "175": {
+    "name": "rPreciseMileage",
+    "len": 2
+   },
+   "142": {
+    "name": "rHandleRGB1",
+    "len": 4
+   },
+   "157": {
+    "name": "rHandleRGB2",
+    "len": 4
+   },
+   "141": {
+    "name": "rHandleLightMode",
+    "len": 2
+   },
+   "177": {
+    "name": "rVrlaVoltage",
+    "len": 2
+   },
+   "169": {
+    "name": "rDisBoolA9",
+    "len": 2
+   },
+   "170": {
+    "name": "rDisBoolAA",
+    "len": 2
+   },
+   "156": {
+    "name": "rFunAppBool4",
+    "len": 2
+   },
+   "171": {
+    "name": "rBatteryHeatTime",
+    "len": 2
+   },
+   "211": {
+    "name": "rABSRV",
+    "len": 2
+   },
+   "250": {
+    "name": "rBool_0xFA",
+    "len": 2
+   },
+   "239": {
+    "name": "rDVRFV",
+    "len": 2
+   },
+   "2": {
+    "name": "rBool_0x02",
+    "len": 2
+   },
+   "146": {
+    "name": "rBatteryType",
+    "len": 2
+   },
+   "253": {
+    "name": "rBool_0xFD",
+    "len": 2
+   },
+   "251": {
+    "name": "rFunBool5",
+    "len": 2
+   },
+   "214": {
+    "name": "rNimbleOSV",
+    "len": 6
+   },
+   "217": {
+    "name": "rHtgVersion",
+    "len": 2
+   },
+   "240": {
+    "name": "rBool_0xF0",
+    "len": 2
+   },
+   "164": {
+    "name": "rGearUnlockMile",
+    "len": 4
+   },
+   "242": {
+    "name": "rBool_0xF2",
+    "len": 2
+   },
+   "245": {
+    "name": "rSharedUserRights",
+    "len": 2
+   },
+   "246": {
+    "name": "rBool_0xF6",
+    "len": 2
+   },
+   "212": {
+    "name": "rBEPV",
+    "len": 2
+   },
+   "243": {
+    "name": "rFunAppBoolF3",
+    "len": 2
+   },
+   "207": {
+    "name": "rFunBool6",
+    "len": 2
+   },
+   "377": {
+    "name": "rSmartSpeakerVersion",
+    "len": 2
+   },
+   "238": {
+    "name": "rCTL_BOOL_8",
+    "len": 2
+   },
+   "335": {
+    "name": "rBoolVcu_14F",
+    "len": 2
+   },
+   "376": {
+    "name": "rSmartSpeakerStatus",
+    "len": 2
+   },
+   "321": {
+    "name": "rInfoBool3",
+    "len": 2
+   },
+   "172": {
+    "name": "rReplaceDisType",
+    "len": 2
+   },
+   "205": {
+    "name": "rTransportTime",
+    "len": 2
+   },
+   "241": {
+    "name": "rBool_0xF1",
+    "len": 2
+   },
+   "204": {
+    "name": "rTransportRemainTime",
+    "len": 2
+   },
+   "203": {
+    "name": "rFunBool8",
+    "len": 2
+   }
+  },
+  "0x23": {
+   "1": {
+    "name": "rTftV",
+    "len": 2
+   },
+   "2": {
+    "name": "rTftPN",
+    "len": 16
+   },
+   "227": {
+    "name": "rSSID",
+    "len": 16
+   },
+   "235": {
+    "name": "rPASSWORD",
+    "len": 8
+   },
+   "239": {
+    "name": "rIP",
+    "len": 4
+   },
+   "241": {
+    "name": "rPORT",
+    "len": 4
+   },
+   "160": {
+    "name": "rTftBool",
+    "len": 2
+   },
+   "179": {
+    "name": "rWifiSsid",
+    "len": 16
+   },
+   "10": {
+    "name": "rTftStatusBool",
+    "len": 2
+   },
+   "165": {
+    "name": "rPackLost",
+    "len": 2
+   },
+   "243": {
+    "name": "rWifiPORT",
+    "len": 4
+   },
+   "3": {
+    "name": "rGearNameM1",
+    "len": 0
+   },
+   "5": {
+    "name": "rTftTheme2",
+    "len": 2
+   },
+   "7": {
+    "name": "rGearNameM2",
+    "len": 0
+   },
+   "176": {
+    "name": "rTftSkinValue",
+    "len": 2
+   },
+   "161": {
+    "name": "rBoolTftA1",
+    "len": 2
+   },
+   "164": {
+    "name": "rTftHeadsetBleState",
+    "len": 2
+   },
+   "178": {
+    "name": "rTftSetBool",
+    "len": 2
+   },
+   "151": {
+    "name": "rTftV_old",
+    "len": 2
+   },
+   "144": {
+    "name": "rTftPN_old",
+    "len": 14
+   },
+   "130": {
+    "name": "rTftUpdateState",
+    "len": 2
+   },
+   "163": {
+    "name": "rTftBleState",
+    "len": 2
+   },
+   "246": {
+    "name": "rTFTLanguage",
+    "len": 1
+   },
+   "247": {
+    "name": "rDashNaviTheme",
+    "len": 2
+   },
+   "248": {
+    "name": "rTftLanguageTypes",
+    "len": 2
+   },
+   "158": {
+    "name": "rOMOSFlag",
+    "len": 2
+   },
+   "166": {
+    "name": "rTftBool2",
+    "len": 2
+   },
+   "249": {
+    "name": "rFunSkinBool",
+    "len": 2
+   },
+   "167": {
+    "name": "rFileWifiPort",
+    "len": 2
+   },
+   "32": {
+    "name": "rWidgetAudioInfo",
+    "len": 2
+   },
+   "35": {
+    "name": "rWidgetType",
+    "len": 2
+   },
+   "33": {
+    "name": "rWinowsType",
+    "len": 6
+   },
+   "36": {
+    "name": "rFDashMenuType",
+    "len": 2
+   },
+   "51": {
+    "name": "rWidgetSwitch",
+    "len": 2
+   },
+   "49": {
+    "name": "rWidgetVisibility",
+    "len": 2
+   }
+  },
+  "0x10": {
+   "16": {
+    "name": "rMCUPN",
+    "len": 14
+   },
+   "34": {
+    "name": "rGearData1",
+    "len": 32
+   },
+   "58": {
+    "name": "rGearData2",
+    "len": 32
+   },
+   "86": {
+    "name": "rSlope",
+    "len": 2
+   },
+   "9": {
+    "name": "rMCUMaxSpeed",
+    "len": 2
+   },
+   "87": {
+    "name": "rEleBrake",
+    "len": 2
+   },
+   "85": {
+    "name": "rTCS",
+    "len": 2
+   },
+   "82": {
+    "name": "rSpeedIntensity",
+    "len": 2
+   },
+   "84": {
+    "name": "rEnergyStatus",
+    "len": 2
+   },
+   "83": {
+    "name": "rSpeedSafeLock",
+    "len": 2
+   }
+  },
+  "0x08": {
+   "40": {
+    "name": "rECUPN",
+    "len": 14
+   },
+   "82": {
+    "name": "rStateBool",
+    "len": 2
+   },
+   "3": {
+    "name": "rMainPower",
+    "len": 2
+   },
+   "32": {
+    "name": "rInfSet",
+    "len": 2
+   },
+   "84": {
+    "name": "rInfRtstateBool2",
+    "len": 2
+   },
+   "80": {
+    "name": "rFunSupBoolEcu",
+    "len": 2
+   },
+   "83": {
+    "name": "rDVRFStatus",
+    "len": 2
+   },
+   "93": {
+    "name": "rHtgBindState",
+    "len": 2
+   },
+   "79": {
+    "name": "rFunECU_0x4F",
+    "len": 2
+   },
+   "11": {
+    "name": "rICCID",
+    "len": 20
+   },
+   "38": {
+    "name": "rSpeedECU",
+    "len": 2
+   }
+  },
+  "0x30": {
+   "16": {
+    "name": "rbms1PN",
+    "len": 14
+   },
+   "26": {
+    "name": "rVoltage",
+    "len": 2
+   },
+   "2": {
+    "name": "rBms1Bool",
+    "len": 4
+   },
+   "50": {
+    "name": "rBms1SOC",
+    "len": 2
+   },
+   "234": {
+    "name": "rBmsMoreInfo",
+    "len": 2
+   },
+   "138": {
+    "name": "rBmsRemainCapacity",
+    "len": 2
+   },
+   "10": {
+    "name": "rBmsManufactureDate",
+    "len": 2
+   },
+   "227": {
+    "name": "rBmsEnergyThroughput",
+    "len": 4
+   },
+   "225": {
+    "name": "rBmsCapacityThroughput",
+    "len": 4
+   },
+   "89": {
+    "name": "rBmsCycleCount",
+    "len": 2
+   },
+   "137": {
+    "name": "rBmsDeepDischargeCount",
+    "len": 2
+   },
+   "245": {
+    "name": "rBmsExtremeUseTime",
+    "len": 4
+   },
+   "247": {
+    "name": "rBmsExtremeChargeTime",
+    "len": 4
+   }
+  },
+  "0x31": {
+   "16": {
+    "name": "rbms2PN",
+    "len": 14
+   },
+   "2": {
+    "name": "rBms2Bool",
+    "len": 4
+   },
+   "50": {
+    "name": "rBms2SOC",
+    "len": 2
+   },
+   "26": {
+    "name": "rVoltage2",
+    "len": 2
+   },
+   "234": {
+    "name": "rBms2MoreInfo",
+    "len": 2
+   },
+   "138": {
+    "name": "rBms2RemainCapacity",
+    "len": 2
+   },
+   "10": {
+    "name": "rBms2ManufactureDate",
+    "len": 2
+   },
+   "227": {
+    "name": "rBms2EnergyThroughput",
+    "len": 4
+   },
+   "225": {
+    "name": "rBms2CapacityThroughput",
+    "len": 4
+   },
+   "89": {
+    "name": "rBms2CycleCount",
+    "len": 2
+   },
+   "137": {
+    "name": "rBms2DeepDischargeCount",
+    "len": 2
+   },
+   "245": {
+    "name": "rBms2ExtremeUseTime",
+    "len": 4
+   },
+   "247": {
+    "name": "rBms2ExtremeChargeTime",
+    "len": 4
+   }
+  },
+  "0x32": {
+   "16": {
+    "name": "rbms3PN",
+    "len": 14
+   },
+   "50": {
+    "name": "rBms3SOC",
+    "len": 2
+   },
+   "26": {
+    "name": "rVoltage3",
+    "len": 2
+   },
+   "234": {
+    "name": "rBms3MoreInfo",
+    "len": 2
+   },
+   "138": {
+    "name": "rBms3RemainCapacity",
+    "len": 2
+   },
+   "10": {
+    "name": "rBms3ManufactureDate",
+    "len": 2
+   },
+   "227": {
+    "name": "rBms3EnergyThroughput",
+    "len": 4
+   },
+   "225": {
+    "name": "rBms3CapacityThroughput",
+    "len": 4
+   },
+   "89": {
+    "name": "rBms3CycleCount",
+    "len": 2
+   },
+   "137": {
+    "name": "rBms3DeepDischargeCount",
+    "len": 2
+   },
+   "245": {
+    "name": "rBms3ExtremeUseTime",
+    "len": 4
+   },
+   "247": {
+    "name": "rBms3ExtremeChargeTime",
+    "len": 4
+   }
+  }
+ }
+}

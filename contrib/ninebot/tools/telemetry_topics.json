@@ -1,0 +1,642 @@
+{
+  "0": {
+    "topic": 0,
+    "period_raw": 5,
+    "payload_bytes": 20,
+    "fields": [
+      {
+        "hash": "6FE56C44",
+        "name": "current_speed",
+        "bits": 16,
+        "bit_offset": 8
+      },
+      {
+        "hash": "7E765289",
+        "name": "current_power",
+        "bits": 16,
+        "bit_offset": 24
+      },
+      {
+        "hash": "D3BAB5CA",
+        "name": "all_key_status",
+        "bits": 16,
+        "bit_offset": 40
+      },
+      {
+        "hash": "3280FD78",
+        "name": "sos_all_status",
+        "bits": 16,
+        "bit_offset": 56
+      },
+      {
+        "hash": "37447F04",
+        "name": "imu_status",
+        "bits": 16,
+        "bit_offset": 72
+      },
+      {
+        "hash": "5A8D0041",
+        "name": "max_speed",
+        "bits": 8,
+        "bit_offset": 88
+      },
+      {
+        "hash": "66E9EAED",
+        "name": "handle_tip",
+        "bits": 8,
+        "bit_offset": 96
+      },
+      {
+        "hash": "DC08E820",
+        "name": "nitrogen_remaining_percentage",
+        "bits": 8,
+        "bit_offset": 104
+      },
+      {
+        "hash": "BDF4D19B",
+        "name": "hac_plus",
+        "bits": 8,
+        "bit_offset": 112
+      },
+      {
+        "hash": "CED8CD19",
+        "name": "gear_state",
+        "bits": 4,
+        "bit_offset": 120
+      },
+      {
+        "hash": "97E11307",
+        "name": "auto_light",
+        "bits": 1,
+        "bit_offset": 124
+      },
+      {
+        "hash": "2D25D65F",
+        "name": "low_beam",
+        "bits": 1,
+        "bit_offset": 125
+      },
+      {
+        "hash": "0874E798",
+        "name": "high_beam",
+        "bits": 1,
+        "bit_offset": 126
+      },
+      {
+        "hash": "08890246",
+        "name": "back_up_mode",
+        "bits": 1,
+        "bit_offset": 127
+      },
+      {
+        "hash": "F4DD6B9F",
+        "name": "push_forward_mode",
+        "bits": 1,
+        "bit_offset": 128
+      },
+      {
+        "hash": "17B28D98",
+        "name": "parking_state",
+        "bits": 1,
+        "bit_offset": 129
+      },
+      {
+        "hash": "1710F8B1",
+        "name": "drive_ramp_assist",
+        "bits": 1,
+        "bit_offset": 130
+      },
+      {
+        "hash": "CD5A2C32",
+        "name": "disable_break",
+        "bits": 1,
+        "bit_offset": 131
+      },
+      {
+        "hash": "B99B3395",
+        "name": "park_ready",
+        "bits": 1,
+        "bit_offset": 132
+      },
+      {
+        "hash": "CD928705",
+        "name": "hias_logo",
+        "bits": 1,
+        "bit_offset": 133
+      },
+      {
+        "hash": "9E59A6F7",
+        "name": "",
+        "bits": 1,
+        "bit_offset": 134
+      },
+      {
+        "hash": "C105BED5",
+        "name": "abs_work_state",
+        "bits": 1,
+        "bit_offset": 135
+      },
+      {
+        "hash": "7FF07632",
+        "name": "power_value_type",
+        "bits": 1,
+        "bit_offset": 136
+      },
+      {
+        "hash": "6618C2BC",
+        "name": "nitrogen_boosting",
+        "bits": 1,
+        "bit_offset": 137
+      },
+      {
+        "hash": "E54712EC",
+        "name": "e_brake_forbidden",
+        "bits": 1,
+        "bit_offset": 138
+      },
+      {
+        "hash": "C0CD4008",
+        "name": "imu_parking_status",
+        "bits": 1,
+        "bit_offset": 139
+      },
+      {
+        "hash": "AF2D460A",
+        "name": "gyro_excpt_data",
+        "bits": 1,
+        "bit_offset": 140
+      },
+      {
+        "hash": "03AF99AB",
+        "name": "convoy_mode",
+        "bits": 1,
+        "bit_offset": 141
+      },
+      {
+        "hash": "34183DE4",
+        "name": "dvr_video1_status",
+        "bits": 2,
+        "bit_offset": 142
+      },
+      {
+        "hash": "F6A81341",
+        "name": "dvr_error",
+        "bits": 8,
+        "bit_offset": 144
+      },
+      {
+        "hash": "D7296C92",
+        "name": "dvr_video2_status",
+        "bits": 2,
+        "bit_offset": 152
+      },
+      {
+        "hash": "7A3B1741",
+        "name": "dvr_video3_status",
+        "bits": 2,
+        "bit_offset": 154
+      },
+      {
+        "hash": "4A27FD26",
+        "name": "dvr_record_status",
+        "bits": 3,
+        "bit_offset": 156
+      },
+      {
+        "hash": "43455694",
+        "name": "dvr_status",
+        "bits": 1,
+        "bit_offset": 159
+      }
+    ]
+  },
+  "1": {
+    "topic": 1,
+    "period_raw": 25,
+    "payload_bytes": 8,
+    "fields": [
+      {
+        "hash": "F807D64C",
+        "name": "",
+        "bits": 16,
+        "bit_offset": 8
+      },
+      {
+        "hash": "A2C7FA4D",
+        "name": "hdc_status",
+        "bits": 8,
+        "bit_offset": 24
+      },
+      {
+        "hash": "CB1A8C7B",
+        "name": "power_limit",
+        "bits": 1,
+        "bit_offset": 32
+      },
+      {
+        "hash": "72DD56EA",
+        "name": "nitrogen_status",
+        "bits": 2,
+        "bit_offset": 33
+      },
+      {
+        "hash": "06BFB039",
+        "name": "cruise_onoff",
+        "bits": 1,
+        "bit_offset": 35
+      },
+      {
+        "hash": "42416F9F",
+        "name": "energy_recover_onoff",
+        "bits": 1,
+        "bit_offset": 36
+      },
+      {
+        "hash": "BEC70B72",
+        "name": "repair_mode",
+        "bits": 1,
+        "bit_offset": 37
+      },
+      {
+        "hash": "CFBC0A29",
+        "name": "tcs_onoff",
+        "bits": 1,
+        "bit_offset": 38
+      },
+      {
+        "hash": "E3D62082",
+        "name": "high_temperature_warning",
+        "bits": 1,
+        "bit_offset": 39
+      },
+      {
+        "hash": "69174551",
+        "name": "low_temperature_warning",
+        "bits": 1,
+        "bit_offset": 40
+      },
+      {
+        "hash": "9D6DD285",
+        "name": "battery1_in_use",
+        "bits": 1,
+        "bit_offset": 41
+      },
+      {
+        "hash": "407F41D8",
+        "name": "battery2_in_use",
+        "bits": 1,
+        "bit_offset": 42
+      },
+      {
+        "hash": "E39050F6",
+        "name": "battery3_in_use",
+        "bits": 1,
+        "bit_offset": 43
+      },
+      {
+        "hash": "17DED102",
+        "name": "abs_fault_status",
+        "bits": 1,
+        "bit_offset": 44
+      },
+      {
+        "hash": "1D37343A",
+        "name": "ble_state",
+        "bits": 1,
+        "bit_offset": 45
+      },
+      {
+        "hash": "989BFBDC",
+        "name": "head_lock_status",
+        "bits": 1,
+        "bit_offset": 46
+      },
+      {
+        "hash": "64A59483",
+        "name": "endurance_precision",
+        "bits": 1,
+        "bit_offset": 47
+      },
+      {
+        "hash": "3266369A",
+        "name": "speed_unit",
+        "bits": 1,
+        "bit_offset": 48
+      },
+      {
+        "hash": "115BDF0E",
+        "name": "disp_abs_logo",
+        "bits": 1,
+        "bit_offset": 49
+      },
+      {
+        "hash": "8F90D282",
+        "name": "only_dc_in",
+        "bits": 1,
+        "bit_offset": 50
+      },
+      {
+        "hash": "40182346",
+        "name": "lost_mode",
+        "bits": 1,
+        "bit_offset": 51
+      },
+      {
+        "hash": "1B023FE6",
+        "name": "",
+        "bits": 1,
+        "bit_offset": 52
+      },
+      {
+        "hash": "93F3BFEE",
+        "name": "ecu_power",
+        "bits": 1,
+        "bit_offset": 53
+      },
+      {
+        "hash": "CB3E3089",
+        "name": "seat_state",
+        "bits": 1,
+        "bit_offset": 54
+      },
+      {
+        "hash": "A9F71C82",
+        "name": "people_on_seat",
+        "bits": 1,
+        "bit_offset": 55
+      },
+      {
+        "hash": "3CA4288E",
+        "name": "side_support_status",
+        "bits": 1,
+        "bit_offset": 56
+      },
+      {
+        "hash": "055BED46",
+        "name": "gsm_time_update",
+        "bits": 1,
+        "bit_offset": 57
+      },
+      {
+        "hash": "15C1E8DD",
+        "name": "strengthen_alarm",
+        "bits": 1,
+        "bit_offset": 58
+      },
+      {
+        "hash": "7904A704",
+        "name": "obd_status",
+        "bits": 1,
+        "bit_offset": 59
+      }
+    ]
+  },
+  "2": {
+    "topic": 2,
+    "period_raw": 50,
+    "payload_bytes": 49,
+    "fields": [
+      {
+        "hash": "B3E2E070",
+        "name": "battery1_electric_quantity",
+        "bits": 8,
+        "bit_offset": 8
+      },
+      {
+        "hash": "E799388A",
+        "name": "battery2_electric_quantity",
+        "bits": 8,
+        "bit_offset": 16
+      },
+      {
+        "hash": "1B5171C5",
+        "name": "battery3_electric_quantity",
+        "bits": 8,
+        "bit_offset": 24
+      },
+      {
+        "hash": "A4F6D064",
+        "name": "battery_total",
+        "bits": 8,
+        "bit_offset": 32
+      },
+      {
+        "hash": "DDAA7A89",
+        "name": "rid_mil_total",
+        "bits": 32,
+        "bit_offset": 40
+      },
+      {
+        "hash": "D385BA55",
+        "name": "rid_mil_sig",
+        "bits": 16,
+        "bit_offset": 72
+      },
+      {
+        "hash": "F29EBCC6",
+        "name": "rid_tim_sig",
+        "bits": 16,
+        "bit_offset": 88
+      },
+      {
+        "hash": "F766AE8A",
+        "name": "rid_energy_sig",
+        "bits": 16,
+        "bit_offset": 104
+      },
+      {
+        "hash": "AC440AC5",
+        "name": "",
+        "bits": 16,
+        "bit_offset": 120
+      },
+      {
+        "hash": "2F9F217B",
+        "name": "current_time_ymd",
+        "bits": 24,
+        "bit_offset": 136
+      },
+      {
+        "hash": "179E08BC",
+        "name": "current_time_hms",
+        "bits": 24,
+        "bit_offset": 160
+      },
+      {
+        "hash": "AD4A48AE",
+        "name": "charging_remaining_time",
+        "bits": 16,
+        "bit_offset": 184
+      },
+      {
+        "hash": "2A420ED3",
+        "name": "gps_signal_intensity",
+        "bits": 8,
+        "bit_offset": 200
+      },
+      {
+        "hash": "E57548EF",
+        "name": "gsm_signal_intensity",
+        "bits": 8,
+        "bit_offset": 208
+      },
+      {
+        "hash": "CF64F87E",
+        "name": "max_positive_power",
+        "bits": 16,
+        "bit_offset": 216
+      },
+      {
+        "hash": "5FC740C2",
+        "name": "",
+        "bits": 16,
+        "bit_offset": 232
+      },
+      {
+        "hash": "8BE23CE7",
+        "name": "sig_mil_energy",
+        "bits": 8,
+        "bit_offset": 248
+      },
+      {
+        "hash": "1B019A97",
+        "name": "max_negative_power",
+        "bits": 16,
+        "bit_offset": 256
+      },
+      {
+        "hash": "A3DDD1B3",
+        "name": "error_flag1",
+        "bits": 16,
+        "bit_offset": 272
+      },
+      {
+        "hash": "A3DDD1B2",
+        "name": "error_flag2",
+        "bits": 16,
+        "bit_offset": 288
+      },
+      {
+        "hash": "A3DDD1AD",
+        "name": "error_flag3",
+        "bits": 16,
+        "bit_offset": 304
+      },
+      {
+        "hash": "A3DDD1AC",
+        "name": "error_flag4",
+        "bits": 16,
+        "bit_offset": 320
+      },
+      {
+        "hash": "A3DDD1AF",
+        "name": "error_flag5",
+        "bits": 16,
+        "bit_offset": 336
+      },
+      {
+        "hash": "92F40C62",
+        "name": "heap_error_flag",
+        "bits": 16,
+        "bit_offset": 352
+      },
+      {
+        "hash": "0C18FC4F",
+        "name": "app_set_disable_seat",
+        "bits": 1,
+        "bit_offset": 368
+      },
+      {
+        "hash": "0E14211D",
+        "name": "app_set_disable_side",
+        "bits": 1,
+        "bit_offset": 369
+      },
+      {
+        "hash": "2A59B462",
+        "name": "app_set_shutdown_time",
+        "bits": 3,
+        "bit_offset": 370
+      },
+      {
+        "hash": "2FC3DA9B",
+        "name": "have_chgtime",
+        "bits": 16,
+        "bit_offset": 373
+      }
+    ]
+  },
+  "3": {
+    "topic": 3,
+    "period_raw": 100,
+    "payload_bytes": 23,
+    "fields": [
+      {
+        "hash": "0E5D5F1C",
+        "name": "vcu_fw_version",
+        "bits": 16,
+        "bit_offset": 8
+      },
+      {
+        "hash": "07DC13D6",
+        "name": "mcu_fw_version",
+        "bits": 16,
+        "bit_offset": 24
+      },
+      {
+        "hash": "73DA89C8",
+        "name": "ecu_fw_version",
+        "bits": 16,
+        "bit_offset": 40
+      },
+      {
+        "hash": "417AB3BA",
+        "name": "bms1_fw_version",
+        "bits": 16,
+        "bit_offset": 56
+      },
+      {
+        "hash": "4E96CBE9",
+        "name": "bms2_fw_version",
+        "bits": 16,
+        "bit_offset": 72
+      },
+      {
+        "hash": "5BB2438C",
+        "name": "bms3_fw_version",
+        "bits": 16,
+        "bit_offset": 88
+      },
+      {
+        "hash": "C31BE98C",
+        "name": "abs_fw_version",
+        "bits": 16,
+        "bit_offset": 104
+      },
+      {
+        "hash": "6DB00E85",
+        "name": "charge_fw_version",
+        "bits": 16,
+        "bit_offset": 120
+      },
+      {
+        "hash": "AA4860EA",
+        "name": "curve_index",
+        "bits": 16,
+        "bit_offset": 136
+      },
+      {
+        "hash": "C343DD59",
+        "name": "power_curve_max",
+        "bits": 16,
+        "bit_offset": 152
+      },
+      {
+        "hash": "C34BE343",
+        "name": "power_curve_min",
+        "bits": 16,
+        "bit_offset": 168
+      }
+    ]
+  }
+}

@@ -20,3 +20,18 @@ GTAGS
 *.swp
 *.patch
 *.gcov
+
+# contrib/ninebot local artefacts
+*.wav
+*.jsonl
+vcu-bus.log
+console.log
+/qemu-bundle/
+
+# gui/ local build and machine-specific presets
+gui/build/
+gui/*.exe
+gui/presets/
+gui/*.log
+gui/*.json
+gui/*.txt~
